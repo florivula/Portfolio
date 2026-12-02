@@ -29,6 +29,8 @@ const monthTicks = [
   { label: 'Aug', iso: '2026-08-01' },
   { label: 'Sep', iso: '2026-09-01' },
   { label: 'Oct', iso: '2026-10-01' },
+  { label: 'Nov', iso: '2026-11-01' },
+  { label: 'Dec', iso: '2026-12-01' },
 ]
 
 function dayIndex(iso: string) {
@@ -44,8 +46,8 @@ function formatDay(index: number) {
 }
 
 /**
- * The record both readings were written from, one column per day: how many
- * times it changed, and the running total. Both captures are marked on it.
+ * The record every reading was written from, one column per day: how many
+ * times it changed, and the running total. Every capture is marked on it.
  * Real counts from the private repository's history; see `record.ts`.
  */
 export function RecordInstrument() {
@@ -60,13 +62,13 @@ export function RecordInstrument() {
 
   const readout =
     hovered === null
-      ? `${total} changes / ${changesPerDay.length} days`
+      ? `${total.toLocaleString('en-GB')} changes / ${changesPerDay.length} days`
       : `${formatDay(hovered)} / ${changesPerDay[hovered]} ${
           changesPerDay[hovered] === 1 ? 'change' : 'changes'
-        } / ${cumulative[hovered]} total`
+        } / ${cumulative[hovered].toLocaleString('en-GB')} total`
 
   return (
-    <figure className="instrument" aria-label={`The record: ${total} changes over ${changesPerDay.length} days, with both readings marked.`}>
+    <figure className="instrument" aria-label={`The record: ${total} changes over ${changesPerDay.length} days, with every reading marked.`}>
       <figcaption className="instrument__head">
         <span>The record</span>
         <span aria-live="polite" className="instrument__readout">
@@ -127,7 +129,11 @@ export function RecordInstrument() {
 
         {snapshots.map((snapshot, i) => (
           <span
-            className={`instrument__flag${i === snapshots.length - 1 ? ' is-current' : ''}`}
+            className={[
+              'instrument__flag',
+              i === snapshots.length - 1 ? 'is-current' : '',
+              percentAt(dayIndex(snapshot.date)) < 20 ? 'is-flipped' : '',
+            ].join(' ')}
             key={snapshot.portraitId}
             style={{ left: `${percentAt(dayIndex(snapshot.date))}%` }}
           >
@@ -138,7 +144,11 @@ export function RecordInstrument() {
 
       <div aria-hidden="true" className="instrument__axis">
         {monthTicks.map((tick) => (
-          <span key={tick.label} style={{ left: `${percentAt(dayIndex(tick.iso))}%` }}>
+          <span
+            className={percentAt(dayIndex(tick.iso)) > 95 ? 'is-end' : undefined}
+            key={tick.label}
+            style={{ left: `${percentAt(dayIndex(tick.iso))}%` }}
+          >
             {tick.label}
           </span>
         ))}

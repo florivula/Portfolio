@@ -1,5 +1,6 @@
 import { portrait001 } from './portrait-001'
 import { portrait002 } from './portrait-002'
+import { portrait003 } from './portrait-003'
 import type { ParagraphRole, Portrait } from './types'
 
 /**
@@ -7,7 +8,7 @@ import type { ParagraphRole, Portrait } from './types'
  * kept below it, whole and unchanged, because the distance between readings
  * is the point of taking more than one.
  */
-export const portraits: Portrait[] = [portrait002, portrait001]
+export const portraits: Portrait[] = [portrait003, portrait002, portrait001]
 
 export const currentPortrait = portraits[0]
 
@@ -27,6 +28,15 @@ export const currentPortrait = portraits[0]
  * index no longer lands on the short line it was meant for.
  */
 export const paragraphRoles: Record<string, Record<number, ParagraphRole>> = {
+  '003': {
+    2: 'hinge', // "He tells the machine less every time, and expects more."
+    4: 'hinge', // "He did the thing I said to watch."
+    7: 'hinge', // "When he overrules a machine, it is rarely to be more careful."
+    10: 'hinge', // "He wants the machines to know more and carry less."
+    12: 'hinge', // "Now the part a portrait owes its subject."
+    15: 'hinge', // "Two things to discount."
+    17: 'quote', // "My idea of him, eight weeks on, in one line..."
+  },
   '002': {
     2: 'hinge', // "He knows what he does not want before he knows what he wants."
     4: 'hinge', // "He is an editor, not a builder."

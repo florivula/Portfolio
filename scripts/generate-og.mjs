@@ -25,9 +25,25 @@ if (!days) {
   process.exit(1)
 }
 
+const start = record.match(/recordStart = '(\d{4}-\d{2}-\d{2})'/)?.[1]
+const captures = [...record.matchAll(/date: '(\d{4}-\d{2}-\d{2})', files: \d+, words: \d+, changes: (\d+), days: (\d+)/g)]
+if (!start || captures.length === 0) {
+  console.error('Could not read recordStart or the snapshots from src/content/record.ts.')
+  process.exit(1)
+}
+const dayOf = (iso) => Math.round((Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86_400_000)
+const [, , currentChanges, currentDays] = captures.at(-1)
+
 const work = mkdtempSync(join(tmpdir(), 'florivula-og-'))
 const page = join(work, 'og.html')
-writeFileSync(page, readFileSync(here('./og.html'), 'utf8').replace('__CHANGES_PER_DAY__', days))
+writeFileSync(
+  page,
+  readFileSync(here('./og.html'), 'utf8')
+    .replace('__CHANGES_PER_DAY__', days)
+    .replace('__CAPTURE_DAYS__', JSON.stringify(captures.map(([, iso]) => dayOf(iso))))
+    .replace('__TOTAL__', Number(currentChanges).toLocaleString('en-GB'))
+    .replace('__DAYS__', currentDays),
+)
 
 const output = here('../public/og-image.png')
 const result = spawnSync(

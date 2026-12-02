@@ -4,7 +4,7 @@ import { RecordInstrument } from './components/RecordInstrument'
 import { countWords, estimateReadingMinutes, splitResponseIntoParagraphs } from './content/parse'
 import { currentPortrait, portraits } from './content/reading'
 import { formatDate, isoToTime } from './content/dates'
-import { activeDays, snapshots } from './content/record'
+import { activeDays, changesPerDay, peak, recordStart, snapshots } from './content/record'
 import type { Portrait } from './content/types'
 import { useReadingGauge } from './hooks/useReadingGauge'
 import { useReveal } from './hooks/useReveal'
@@ -17,6 +17,21 @@ const externalLinks = [
 ]
 
 const earlier = portraits.slice(1)
+
+/**
+ * Page chrome for each earlier reading, written about it, never by it. The
+ * reading itself renders below from its exact source.
+ */
+const archiveCopy: Record<string, { title: string; note: string }> = {
+  '002': {
+    title: 'The second reading, kept whole.',
+    note: 'Written by the same model on 6 October, from a record about four fifths of today’s size. Left exactly as it was published.',
+  },
+  '001': {
+    title: 'The first reading, kept whole.',
+    note: 'Written from a record less than an eighth of today’s size, the day after Airise was registered. Left exactly as it was published.',
+  },
+}
 const numberFormat = new Intl.NumberFormat('en-GB')
 
 function shortDate(iso: string) {
@@ -63,8 +78,8 @@ function Cover() {
         <div className="cover__copy">
           <p className="cover__preface">
             <span>This is not his biography.</span> It is what the machines he
-            works with think of him, in their own words. Taken once in July,
-            retaken in October.
+            works with think of him, in their own words. Taken in July, retaken
+            in October and again in December.
           </p>
           <h1 id="page-title">
             <span>Flori Vula,</span>
@@ -138,34 +153,46 @@ function CurrentReading() {
 }
 
 function Between() {
-  const [then, now] = snapshots
-  const rows = [
-    { key: 'Files', a: then.files, b: now.files },
-    { key: 'Words', a: then.words, b: now.words },
-    { key: 'Changes', a: then.changes, b: now.changes },
-    { key: 'Days kept', a: then.days, b: now.days },
+  const current = snapshots.at(-1)!
+  const previous = snapshots.at(-2)!
+  const rows: { key: string; field: 'files' | 'words' | 'changes' | 'days' }[] = [
+    { key: 'Files', field: 'files' },
+    { key: 'Words', field: 'words' },
+    { key: 'Changes', field: 'changes' },
+    { key: 'Days kept', field: 'days' },
   ]
+  const previousIndex = Math.round((isoToTime(previous.date) - isoToTime(recordStart)) / 86_400_000)
+  const quietSince = changesPerDay.slice(previousIndex + 1).filter((count) => count === 0).length
 
   return (
     <section className="section section--between">
       <SectionRail label="Between the readings" number="03" />
       <div className="section__content">
         <h2 className="between__title reveal">The record, measured at each capture.</h2>
-        <div className="readouts reveal">
+        <div className="readouts reveal" style={{ '--columns': snapshots.length } as React.CSSProperties}>
           <div className="readouts__head" aria-hidden="true">
             <span />
-            <span>R / {then.portraitId}</span>
-            <span>R / {now.portraitId}</span>
-            <span>Change</span>
+            {snapshots.map((snapshot) => (
+              <span className={snapshot === current ? 'is-current' : ''} key={snapshot.portraitId}>
+                R / {snapshot.portraitId}
+              </span>
+            ))}
+            <span>Since {previous.portraitId}</span>
           </div>
           {rows.map((row) => (
             <div className="readouts__row" key={row.key}>
               <span className="readouts__key">{row.key}</span>
-              <span className="readouts__value readouts__value--then">
-                {numberFormat.format(row.a)}
+              {snapshots.map((snapshot) => (
+                <span
+                  className={`readouts__value${snapshot === current ? '' : ' readouts__value--then'}`}
+                  key={snapshot.portraitId}
+                >
+                  {numberFormat.format(snapshot[row.field])}
+                </span>
+              ))}
+              <span className="readouts__ratio">
+                ×{(current[row.field] / previous[row.field]).toFixed(1)}
               </span>
-              <span className="readouts__value">{numberFormat.format(row.b)}</span>
-              <span className="readouts__ratio">×{(row.b / row.a).toFixed(1)}</span>
             </div>
           ))}
         </div>
@@ -173,21 +200,26 @@ function Between() {
           Counted from the history of Airise&rsquo;s private company repository
           at the moment of each capture: Markdown files, their words, and every
           recorded change. Counts only. Nothing from inside it is published
-          here. Of its {now.days} days, the record changed on {activeDays}.
+          here. Of its {current.days} days, the record changed on {activeDays}
+          {quietSince === 0 ? `, and on every day since reading ${previous.portraitId}` : ''}.
+          Between readings {peak.between[0]} and {peak.between[1]} its
+          words peaked at {numberFormat.format(peak.words)} on {peak.label},
+          the day about a quarter of them moved out of the working pages and
+          into its history.
         </p>
       </div>
     </section>
   )
 }
 
-function ArchivedReading({ portrait }: { portrait: Portrait }) {
+function ArchivedReading({ portrait, number }: { portrait: Portrait; number: string }) {
   const [open, setOpen] = useState(false)
   const panelId = useId()
   const words = countWords(portrait.rawResponse)
 
   return (
     <section className="section section--archive" id={`reading-${portrait.id}`}>
-      <SectionRail label={`Reading ${portrait.id}`} number="04" />
+      <SectionRail label={`Reading ${portrait.id}`} number={number} />
       <div className="section__content">
         <div className="archive__head reveal">
           <p className="strip strip--inline">
@@ -196,11 +228,8 @@ function ArchivedReading({ portrait }: { portrait: Portrait }) {
             <span>{portrait.capturedAt}</span>
             <span>{numberFormat.format(words)} words</span>
           </p>
-          <h2>The first reading, kept whole.</h2>
-          <p>
-            Written from a record about a seventh of today&rsquo;s size, the
-            day after Airise was registered. Left exactly as it was published.
-          </p>
+          <h2>{archiveCopy[portrait.id]?.title ?? `Reading ${portrait.id}, kept whole.`}</h2>
+          <p>{archiveCopy[portrait.id]?.note ?? 'Left exactly as it was published.'}</p>
           <button
             aria-controls={panelId}
             aria-expanded={open}
@@ -217,6 +246,7 @@ function ArchivedReading({ portrait }: { portrait: Portrait }) {
           <div className="archive__panel" id={panelId}>
             <SourceBlock portrait={portrait} />
             <ReadingFlow portrait={portrait} />
+            {portrait.id === '001' ? (
             <div className="archive__note">
               <p className="label">Published with reading 001</p>
               <h3>Nothing was softened.</h3>
@@ -228,6 +258,7 @@ function ArchivedReading({ portrait }: { portrait: Portrait }) {
                 worth reading.
               </p>
             </div>
+            ) : null}
             <PlainText portrait={portrait} />
           </div>
         ) : null}
@@ -252,16 +283,20 @@ export default function App() {
 
       <CurrentReading />
       <Between />
-      {earlier.map((portrait) => (
-        <ArchivedReading key={portrait.id} portrait={portrait} />
+      {earlier.map((portrait, index) => (
+        <ArchivedReading
+          key={portrait.id}
+          number={String(4 + index).padStart(2, '0')}
+          portrait={portrait}
+        />
       ))}
 
       <footer className="footnote">
         <div className="footnote__statement">
           <p className="label">Footnote</p>
           <h2>
-            He didn&rsquo;t write either portrait.
-            <span>He chose to publish both.</span>
+            He didn&rsquo;t write any of these portraits.
+            <span>He chose to publish every one.</span>
           </h2>
         </div>
 

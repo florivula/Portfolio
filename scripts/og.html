@@ -20,11 +20,11 @@
     </style>
   </head>
   <body>
-    <header class="mono"><span>Machine portrait 002</span><b>Flori Vula</b><span>Captured 06 Oct 2026</span></header>
+    <header class="mono"><span>Machine portrait 003</span><b>Flori Vula</b><span>Captured 02 Dec 2026</span></header>
     <h1><span>Flori Vula,</span><em>according to</em><span>the machines</span></h1>
     <div>
       <div class="plot"><svg id="plot" preserveAspectRatio="none"></svg></div>
-      <footer class="mono"><span>The record / 622 changes / 95 days</span><span class="accent">R / 001 &nbsp; R / 002</span></footer>
+      <footer class="mono"><span>The record / __TOTAL__ changes / __DAYS__ days</span><span class="accent">R / 001 &nbsp; R / 002 &nbsp; R / 003</span></footer>
     </div>
     <script>
       // Injected by generate-og.mjs from src/content/record.ts.
@@ -38,7 +38,7 @@
         out += `<line x1="${x}" x2="${x}" y1="${H}" y2="${H - h}" stroke="${c ? 'rgba(230,231,232,.5)' : '#5c6167'}" stroke-width="2" vector-effect="non-scaling-stroke"/>`
         run += c; pts.push(`${x},${H - (run / total) * (H - 4)}`)
       })
-      for (const d of [21, 94]) out += `<line x1="${d * 10 + 5}" x2="${d * 10 + 5}" y1="0" y2="${H}" stroke="rgba(230,231,232,.3)" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>`
+      for (const d of __CAPTURE_DAYS__) out += `<line x1="${d * 10 + 5}" x2="${d * 10 + 5}" y1="0" y2="${H}" stroke="rgba(230,231,232,.3)" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>`
       out += `<polyline points="${pts.join(' ')}" fill="none" stroke="#8fb4d8" stroke-width="2" vector-effect="non-scaling-stroke"/>`
       svg.innerHTML = out
       document.documentElement.dataset.ready = '1'

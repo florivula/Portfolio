@@ -6,8 +6,9 @@ Context for AI sessions working on this repository.
 
 **Machine Portraits** — Flori Vula's personal surface: *"Flori Vula, according to the
 machines"*, a portrait written by the AI systems he works with, **retaken over time**.
-Reading 001 (Claude Opus 5, 25 Jul 2026) and reading 002 (Claude Opus 5.5, 6 Oct 2026),
-both from inside Airise's private company repository. It carries the Instagram-bio link
+Reading 001 (Claude Opus 5, 25 Jul 2026), reading 002 (Claude Opus 5.5, 6 Oct 2026) and
+reading 003 (Claude Opus 5.5 again, 2 Dec 2026, sent from his phone to the home machine),
+all from inside Airise's private company repository. It carries the Instagram-bio link
 and is meant to be shareable on LinkedIn. The previous Next.js portfolio is on
 `portfolio-v1`.
 
@@ -19,8 +20,8 @@ passed", the honest move was a new capture, not a rewrite of the old one: 001's 
 is that it is exactly what a machine said, so it cannot be updated, only joined. The page
 now leads with the newest reading and keeps every earlier one whole below it. The
 distance between readings is part of the exhibit, which is what section 03 (the record,
-measured at each capture) and the cover instrument (the record's daily changes, both
-captures flagged) show.
+measured at each capture) and the cover instrument (the record's daily changes, every
+capture flagged) show.
 
 ## Stack
 
@@ -47,6 +48,8 @@ build.
   it ("that page to be YOU ... opinions only and interesting"). So: no quoting him, no
   paraphrasing his private answers as fact, and page chrome speaks of him in the third
   person. The prompt block is the one place his words appear, as the provenance exhibit.
+- 003 is the first reading by the same model as the one before it, so the reader is held
+  constant and the record is the variable; its `Model` condition says so.
 - 002 was written knowing it would be published, by a model that had read 001 and the
   brain. It names no clients, people or revenue, and nothing internal-only. Keep any future
   reading to the same standard: this repository and site are public.
