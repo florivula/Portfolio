@@ -30,6 +30,12 @@ Vite + React + TypeScript, static output to `dist/`. Node `22.13.1`. Deployed on
 other branches get preview deployments. `vercel.json` runs the publish guard before the
 build.
 
+The build prerenders the page into `#root` of `dist/index.html` (the `prerender` plugin in
+`vite.config.ts`, rendering `src/entry-server.tsx`), so the HTML a crawler reads first is
+the page itself; `src/main.tsx` hydrates it in place. Keep the first render deterministic:
+no `window`, dates from the clock or randomness outside effects, or hydration mismatches
+and React re-creates the page (animations restart).
+
 ## The content rule — read before touching content
 
 - **Never invent, complete, paraphrase, or "improve" a prompt or response.** Each lives in
